@@ -1,4 +1,3 @@
-
 name: Ejecutar pruebas Karate por entorno
 
 on:
@@ -13,16 +12,13 @@ jobs:
 
     steps:
       - name: Checkout código
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
 
       - name: Configurar Java
-        uses: actions/setup-java@v3
+        uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
-
-      - name: Configurar Gradle
-        uses: gradle/gradle-build-action@v2
 
       - name: Determinar entorno
         id: set-env
@@ -35,9 +31,10 @@ jobs:
             echo "KARATE_ENV=prod" >> $GITHUB_ENV
           else
             echo "KARATE_ENV=dev" >> $GITHUB_ENV
+          fi
 
       - name: Ejecutar pruebas Karate
-        run: ./gradlew test -Dkarate.env=${{ env.KARATE_ENV }}
+        run: mvn clean test '-Dkarate.options=--tags @TestCase=NEW' '-Dkarate.env=${{ env.KARATE_ENV }}'
 
       - name: Publicar reportes de Karate
         uses: actions/upload-artifact@v4
